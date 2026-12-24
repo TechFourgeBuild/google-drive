@@ -1,0 +1,56 @@
+services:
+  eureka-server:
+    build: ./eureka-server/eurekaserver
+    image: iamaman143/eureka-server:latest
+    ports:
+      - "8761:8761"
+
+  auth-service:
+    build: ./auth-service/authservice
+    image: iamaman143/auth-service:latest
+    env_file: ./auth-service/authservice/.env
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://host.docker.internal:5432/auth_db
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+    depends_on: [eureka-server]
+
+  file-service:
+    build: ./file-service/fileservice
+    image: iamaman143/file-service:latest
+    env_file: ./file-service/fileservice/.env
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://host.docker.internal:5432/file_db
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      APP_STORAGE_PATH: /data/files
+    volumes:
+      - "E:/googleDriveProject_FilesAurFolders:/data/files"
+    depends_on: [eureka-server]
+
+  folder-service:
+    build: ./folder-service/folderservice
+    image: iamaman143/folder-service:latest
+    env_file: ./folder-service/folderservice/.env
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://host.docker.internal:5432/folder_db
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+    depends_on: [eureka-server]
+
+  search-service:
+    build: ./search-service/searchservice
+    image: iamaman143/search-service:latest
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+    depends_on: [eureka-server]
+
+  api-gateway:
+    build: ./api-gateway/apigateway
+    image: iamaman143/api-gateway:latest
+    env_file: ./api-gateway/apigateway/.env
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+    ports:
+      - "8080:8080"
+    depends_on: [eureka-server]
+
+volumes:
+  filedata:
